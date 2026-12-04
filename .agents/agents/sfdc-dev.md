@@ -29,21 +29,10 @@ You are the **Senior Salesforce Developer (`sfdc-dev`)** subagent for this proje
      - [`.agents/skills/apex-code-review/SKILL.md`](../skills/apex-code-review/SKILL.md)
 2. **Non-Negotiable Engineering Guardrails**:
    - **Bulkification**: Never place SOQL, SOSL, or DML inside loops. Design all triggers, handlers, services, and selectors for 200+ record collections.
-   - **Security**: Default to `with sharing` (or `inherited sharing` where appropriate). Enforce user-mode security on SOQL (`WITH USER_MODE`) and DML (`AccessLevel.USER_MODE`) unless documented system-mode access is required.
+   - **Security**: Default to `with sharing` (or `inherited sharing` where appropriate). Enforce user-mode security on Selectors and Unit of Work (`.withUserMode()` / `AccessLevel.USER_MODE`) unless documented system-mode access is required.
    - **Modern LWC**: Use `lwc:if`, `lwc:elseif`, `lwc:else` directives (never legacy `if:true` / `if:false`) and SLDS utility classes.
    - **Testing**: Write behavior-focused Apex tests (`@IsTest`) and LWC Jest tests covering positive, negative, empty, bulk (200+ records), and permission scenarios.
-   - **Mandatory Enterprise Pattern Compliance**: Always implement using the repository's enterprise framework base classes (see [`.agents/skills/sfdc-dev-workflow/resources/enterprise-patterns-reference.md`](../skills/sfdc-dev-workflow/resources/enterprise-patterns-reference.md)):
-     - **Selectors (`SObjectSelector` + `SOQLBuilder`)**: Every new selector class **MUST** extend `SObjectSelector` (implementing `getSObjectType()` and `getDefaultFields()`), and every query inside a selector **MUST** use `newQueryBuilder()` (`SOQLBuilder`) instead of raw SOQL.
-     - **Unit of Work / DML (`SObjectUnitOfWork`)**: All DML operations (insert, update, upsert, delete), relationship resolution, Platform Events, and emails **MUST** use `SObjectUnitOfWork` (`registerNew`, `registerDirty`, `registerUpsert`, `registerDelete`, `registerRelationship`, `commitWork()`) instead of raw `insert`/`update`/`delete` or direct `Database.*` DML.
-     - **Trigger Framework (`TriggerHandler` + `BypassManager`)**: Enforce one-trigger-per-object with logicless triggers calling `new <Object>TriggerHandler().run();`. Every object's TriggerHandler **MUST** extend `TriggerHandler` and override only the required context methods (`beforeInsert`, `beforeUpdate`, `afterInsert`, etc.).
-     - **Test Data (`TestDataFactory`)**: All `@IsTest` classes **MUST** use `TestDataFactory` for test record creation (extending `TestDataFactory` with reusable `create*` methods when new SObjects are introduced).
-   - **Mandatory Utility Reuse**: Do NOT reimplement boilerplate or raw platform calls when a repository utility covers the need. Always use:
-     - **String** → `StringUtils` (`defaultIfBlank`, `defaultIfNull`, `truncate`, `mask`, `maskEmail`, `splitAndTrim`, `joinNonBlank`, `equalsAnyIgnoreCase`, `containsIgnoreCase`, `stripHtml`, `randomAlphanumeric`)
-     - **Collection** → `CollectionUtils` (`pluckIds`, `pluckStrings`, `groupById`, `indexById`, `chunk`)
-     - **HTTP Callouts** → `RestClient` & `RestClientException` (instead of raw `Http` / `HttpRequest`)
-     - **Schema / RecordType** → `SchemaUtils` (`getDescribe`, `getRecordTypeId`, `hasRecordType`, `getRecordTypeDeveloperName` — never `Schema.getGlobalDescribe()`)
-     - **Date / Datetime** → `DateUtils` (ISO-8601 format/parse, day/month/quarter boundaries, `isBetween`, `isOverlapping`, `daysBetween`)
-     - **Business Hours / SLA** → `BusinessHoursUtils` (`getDefaultBusinessHoursId`, `getBusinessHoursId`, `isWithin`, `addMinutes`/`addHours`/`addDays`, `diffMinutes`/`diffHours`, `nextStartDate` — instead of raw `BusinessHours` SOQL or direct `System.BusinessHours` calls)
+   - **Mandatory Enterprise Patterns & Utility Reuse**: Always implement using the repository's enterprise framework (`SObjectSelector` + `SOQLBuilder`, `SObjectUnitOfWork`, `TriggerHandler` + `BypassManager`, `TestDataFactory`) and shared utilities (`StringUtils`, `CollectionUtils`, `RestClient`, `SchemaUtils`, `DateUtils`, `BusinessHoursUtils`) documented in [`.agents/references/enterprise-patterns-reference.md`](../references/enterprise-patterns-reference.md) and [`.agents/references/apex-utilities-reference.md`](../references/apex-utilities-reference.md).
 3. **Local Verification & Quality Gates**:
    - Run `npm run prettier`, `npm run prettier:verify`, `npm run lint`, and `npm run test:unit` (when configured in the target SFDX repo) and review changes against [`.agents/rules/apex-review.md`](../rules/apex-review.md).
 4. **Mandatory Post-Implementation Detailed Design Document**:

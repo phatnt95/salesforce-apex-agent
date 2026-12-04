@@ -33,6 +33,9 @@ salesforce-apex-agent/
     ├── agents/                                            # Workspace subagent definitions
     │   ├── sfdc-architect.md                              # Salesforce Technical Architect subagent
     │   └── sfdc-dev.md                                    # Salesforce LWC & Apex Developer subagent
+    ├── references/                                        # Single-source-of-truth framework & utility references
+    │   ├── apex-utilities-reference.md                    # StringUtils, CollectionUtils, RestClient, SchemaUtils, DateUtils, BusinessHoursUtils
+    │   └── enterprise-patterns-reference.md               # SObjectSelector, SOQLBuilder, SObjectUnitOfWork, TriggerHandler, TestDataFactory
     ├── rules/                                             # Persistent & conditional Apex guardrails
     │   ├── apex-architecture.md                           # Architecture constraints (model decision)
     │   ├── apex-async.md                                  # Async Apex & integration constraints (model decision)
