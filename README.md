@@ -12,7 +12,7 @@ Configured in [`AGENTS.md`](AGENTS.md), this pack establishes a 3-role multi-age
 
 1. **Main Agent — Pure Business Analyst (`BA`)**:
    - Focuses strictly on CRM business processes, user personas, business rules, User Stories, and functional Acceptance Criteria (`Given / When / Then`).
-   - Authors functional specifications in `docs/specs/<feature-slug>.md` using [`ba-spec-workflow`](.agents/skills/ba-spec-workflow/SKILL.md).
+   - Authors functional specifications in `docs/specs/<feature-slug>.md` using [`sfdc-ba-workflow`](.agents/skills/sfdc-ba-workflow/SKILL.md).
 2. **Subagent — Salesforce Technical Architect (`sfdc-architect`)**:
    - Defined in [`.agents/agents/sfdc-architect.md`](.agents/agents/sfdc-architect.md).
    - Inspects existing Salesforce metadata, evaluates technical feasibility across Salesforce Well-Architected pillars (Trusted, Easy, Adaptable), and authors Technical Solution Blueprints in `docs/architecture/<feature-slug>-blueprint.md` using [`sfdc-architect-workflow`](.agents/skills/sfdc-architect-workflow/SKILL.md).
@@ -59,7 +59,7 @@ salesforce-apex-agent/
         │   └── SKILL.md                                   # Bulk tests, test factories, mocks & assertions
         ├── apex-trigger/
         │   └── SKILL.md                                   # Trigger frameworks, recursion control & handler separation
-        ├── ba-spec-workflow/
+        ├── sfdc-ba-workflow/
         │   ├── SKILL.md                                   # BA requirement elicitation & orchestration workflow
         │   └── resources/
         │       └── user-story-template.md                 # Functional specification template (docs/specs/)
@@ -94,7 +94,7 @@ salesforce-apex-agent/
 ## Included Skills (`.agents/skills/`)
 
 ### Role & Delivery Workflow Skills
-- **[`ba-spec-workflow`](.agents/skills/ba-spec-workflow/SKILL.md)** — Elicits business requirements, writes functional User Stories (`docs/specs/<feature-slug>.md`) from [`user-story-template.md`](.agents/skills/ba-spec-workflow/resources/user-story-template.md), coordinates with `sfdc-architect` and `sfdc-dev`, and conducts acceptance sign-off.
+- **[`sfdc-ba-workflow`](.agents/skills/sfdc-ba-workflow/SKILL.md)** — Elicits business requirements, writes functional User Stories (`docs/specs/<feature-slug>.md`) from [`user-story-template.md`](.agents/skills/sfdc-ba-workflow/resources/user-story-template.md), coordinates with `sfdc-architect` and `sfdc-dev`, and conducts acceptance sign-off.
 - **[`sfdc-architect-workflow`](.agents/skills/sfdc-architect-workflow/SKILL.md)** — Inspects `force-app/main/default/`, evaluates Well-Architected trade-offs, and produces Technical Solution Blueprints (`docs/architecture/<feature-slug>-blueprint.md`) from [`solution-blueprint-template.md`](.agents/skills/sfdc-architect-workflow/resources/solution-blueprint-template.md).
 - **[`sfdc-dev-workflow`](.agents/skills/sfdc-dev-workflow/SKILL.md)** — Scaffolds and implements SFDX metadata, runs Prettier/ESLint/Jest quality gates, and authors Detailed Design Documents (`docs/design/<feature-slug>-detailed-design.md`) from [`detailed-design-template.md`](.agents/skills/sfdc-dev-workflow/resources/detailed-design-template.md).
 

@@ -20,6 +20,15 @@ Evaluate the business requirements across three pillars:
 - **Trusted (Security & Access)**: Which OWD sharing model, `with sharing` enforcement, `WITH USER_MODE` SOQL/DML, and Permission Sets are required?
 - **Easy (Declarative vs. Code)**: Can standard Lightning components, Dynamic Forms, or Flows satisfy the requirement, or is custom LWC + Apex required?
 - **Adaptable (Performance & Limits)**: How will queries remain selective? Are custom indexes, pagination, or `@AuraEnabled(cacheable=true)` needed?
+- **Utility Reuse (Mandatory)**: When designing features involving strings, collections, HTTP callouts, schema/RecordType describes, dates/datetimes, or business hours/SLA math, explicitly mandate reusing `StringUtils`, `CollectionUtils`, `RestClient` (+ `RestClientException`), `SchemaUtils`, `DateUtils`, and `BusinessHoursUtils` in the blueprint. See [resources/apex-utilities-reference.md](./resources/apex-utilities-reference.md) for exact signatures and capabilities.
+
+### Domain Skills Reference (Load When Needed)
+Consult the relevant `apex-*` skills depending on the task scope:
+- **Application / Service-Domain-Selector Architecture**: [`apex-architecture`](../apex-architecture/SKILL.md)
+- **Sharing, CRUD/FLS & Data Security**: [`apex-security`](../apex-security/SKILL.md)
+- **SOQL / SOSL / DML & Selectors**: [`apex-soql-dml`](../apex-soql-dml/SKILL.md)
+- **Triggers & Order of Execution**: [`apex-trigger`](../apex-trigger/SKILL.md)
+- **Async (Queueable/Batch/Scheduled) & HTTP Integrations**: [`apex-async-integration`](../apex-async-integration/SKILL.md)
 
 ## Step 3: Author the Technical Solution Blueprint
 Write the blueprint to `docs/architecture/<feature-slug>-blueprint.md` following the template in [resources/solution-blueprint-template.md](./resources/solution-blueprint-template.md).
