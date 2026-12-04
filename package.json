@@ -1,0 +1,43 @@
+{
+  "name": "salesforce-apex-agent",
+  "version": "1.0.0",
+  "description": "Antigravity plugin for Salesforce Apex & LWC multi-agent orchestration (BA, Architect, Developer), enterprise patterns, and SFDX rules and skills.",
+  "license": "MIT",
+  "author": "Phat Nguyen <https://github.com/phatnt95>",
+  "homepage": "https://github.com/phatnt95/salesforce-apex-agent#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phatnt95/salesforce-apex-agent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/phatnt95/salesforce-apex-agent/issues"
+  },
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "salesforce",
+    "sfdx",
+    "apex",
+    "lwc",
+    "ai-agent",
+    "multi-agent"
+  ],
+  "bin": {
+    "salesforce-apex-agent": "./bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "plugin.json",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE",
+    ".agents/"
+  ],
+  "scripts": {
+    "postinstall": "node bin/cli.js postinstall",
+    "test": "node --test test/cli.test.js"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

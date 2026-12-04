@@ -1,0 +1,20 @@
+{
+  "name": "salesforce-apex-agent",
+  "displayName": "Salesforce Apex & Multi-Agent Pack",
+  "version": "1.0.0",
+  "description": "Multi-agent BA, Architect & Developer orchestration, enterprise Apex patterns, and Salesforce DX rules and skills.",
+  "author": {
+    "name": "Phat Nguyen",
+    "url": "https://github.com/phatnt95"
+  },
+  "homepage": "https://github.com/phatnt95/salesforce-apex-agent",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/phatnt95/salesforce-apex-agent.git"
+  },
+  "suggestedPrompts": [
+    "Design and implement a new Salesforce feature from business requirements",
+    "Review Apex classes for bulkification, security, and enterprise patterns",
+    "Create a Technical Solution Blueprint for a custom object and LWC"
+  ]
+}

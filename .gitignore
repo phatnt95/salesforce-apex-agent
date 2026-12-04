@@ -37,3 +37,10 @@ sfca_results.json
 
 # Local environment variables
 .env
+
+# Node / npm
+node_modules/
+*.tgz
+
+# Installed workspace plugins
+.agents/plugins/

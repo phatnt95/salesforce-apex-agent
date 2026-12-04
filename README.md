@@ -113,7 +113,33 @@ salesforce-apex-agent/
 
 ---
 
-## Installation in a Target Salesforce Project
+## Installation via npm (Recommended)
+
+Install as a **Google Antigravity Plugin** globally or per Salesforce DX project:
+
+```bash
+# Install globally into ~/.gemini/config/plugins/salesforce-apex-agent
+npm install -g git+https://github.com/phatnt95/salesforce-apex-agent.git
+
+# Or install into your current Salesforce DX project (.agents/plugins/salesforce-apex-agent)
+npm install --save-dev git+https://github.com/phatnt95/salesforce-apex-agent.git
+
+# Or use npx without adding to package.json
+npx github:phatnt95/salesforce-apex-agent install
+npx github:phatnt95/salesforce-apex-agent install --workspace
+```
+
+### Plugin CLI Commands
+
+```bash
+salesforce-apex-agent install [--global | --workspace | --dir <path>] [--symlink]
+salesforce-apex-agent status
+salesforce-apex-agent uninstall [--global | --workspace | --dir <path>]
+```
+
+---
+
+## Manual Installation in a Target Salesforce Project
 
 Copy [`AGENTS.md`](AGENTS.md) and the `.agents/` directory into the root of your Salesforce DX project:
 
