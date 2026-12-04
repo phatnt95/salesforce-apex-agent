@@ -20,6 +20,11 @@ Evaluate the business requirements across three pillars:
 - **Trusted (Security & Access)**: Which OWD sharing model, `with sharing` enforcement, `WITH USER_MODE` SOQL/DML, and Permission Sets are required?
 - **Easy (Declarative vs. Code)**: Can standard Lightning components, Dynamic Forms, or Flows satisfy the requirement, or is custom LWC + Apex required?
 - **Adaptable (Performance & Limits)**: How will queries remain selective? Are custom indexes, pagination, or `@AuraEnabled(cacheable=true)` needed?
+- **Enterprise Patterns (Mandatory)**: Every blueprint **MUST** enforce the repository's enterprise framework classes (see [resources/enterprise-patterns-reference.md](./resources/enterprise-patterns-reference.md) for exact signatures):
+  - **Selectors**: New selector classes **MUST** extend `SObjectSelector` (`getSObjectType()`, `getDefaultFields()`) and construct all queries via `newQueryBuilder()` (`SOQLBuilder`).
+  - **Unit of Work / DML**: All DML, relationship resolution, Platform Events, and post-commit emails **MUST** use `SObjectUnitOfWork` (`commitWork()`).
+  - **Triggers**: Enforce one-trigger-per-object; every object's TriggerHandler **MUST** extend `TriggerHandler` (with `BypassManager` support).
+  - **Test Data**: All Apex tests **MUST** use `TestDataFactory` for test record creation.
 - **Utility Reuse (Mandatory)**: When designing features involving strings, collections, HTTP callouts, schema/RecordType describes, dates/datetimes, or business hours/SLA math, explicitly mandate reusing `StringUtils`, `CollectionUtils`, `RestClient` (+ `RestClientException`), `SchemaUtils`, `DateUtils`, and `BusinessHoursUtils` in the blueprint. See [resources/apex-utilities-reference.md](./resources/apex-utilities-reference.md) for exact signatures and capabilities.
 
 ### Domain Skills Reference (Load When Needed)

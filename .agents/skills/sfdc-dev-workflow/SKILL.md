@@ -45,6 +45,11 @@ You can scaffold components using `sf template generate` or create the files dir
   - Enforce user-mode security on SOQL/DML (`WITH USER_MODE` or `Database.insert(..., AccessLevel.USER_MODE)`).
   - Never place SOQL or DML statements inside `for`/`while` loops.
   - Annotate LWC-callable methods with `@AuraEnabled(cacheable=true)` for reads and `@AuraEnabled` for mutations, wrapping unexpected exceptions in `AuraHandledException`.
+  - **Mandatory Enterprise Patterns**: Always follow the repository's enterprise framework classes (documented in [resources/enterprise-patterns-reference.md](./resources/enterprise-patterns-reference.md)):
+    - **Selectors** → Extend `SObjectSelector` (`getSObjectType()`, `getDefaultFields()`) and build all queries via `newQueryBuilder()` (`SOQLBuilder`).
+    - **DML & Transactions** → Use `SObjectUnitOfWork` (`registerNew`, `registerDirty`, `registerUpsert`, `registerDelete`, `registerRelationship`, `commitWork()`) instead of raw DML (`insert`/`update`/`delete`).
+    - **Triggers & Handlers** → One logicless trigger per object calling `new <Object>TriggerHandler().run();`; every object's TriggerHandler **MUST** extend `TriggerHandler` (integrated with `BypassManager`).
+    - **Unit Test Data** → Use `TestDataFactory` in all `@IsTest` classes (add new reusable `create*` factory methods for new SObjects).
   - **Mandatory Utility Reuse**: Always use the repository's existing utility classes (documented in [resources/apex-utilities-reference.md](./resources/apex-utilities-reference.md)) instead of writing ad-hoc boilerplate:
     - String operations → `StringUtils`
     - SObject/List operations → `CollectionUtils`
