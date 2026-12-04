@@ -115,18 +115,28 @@ salesforce-apex-agent/
 
 ## Installation via npm (Recommended)
 
-Install as a **Google Antigravity Plugin** globally or per Salesforce DX project:
+Install as a **Google Antigravity Plugin** globally (`~/.gemini/config/plugins/salesforce-apex-agent`) or per Salesforce DX project (`.agents/plugins/salesforce-apex-agent`):
+
+### From GitHub (no npm publish required)
 
 ```bash
-# Install globally into ~/.gemini/config/plugins/salesforce-apex-agent
-npm install -g git+https://github.com/phatnt95/salesforce-apex-agent.git
+# Install globally
+npm install -g phatnt95/salesforce-apex-agent
 
-# Or install into your current Salesforce DX project (.agents/plugins/salesforce-apex-agent)
-npm install --save-dev git+https://github.com/phatnt95/salesforce-apex-agent.git
+# Or install into your current Salesforce DX project
+npm install --save-dev phatnt95/salesforce-apex-agent
 
-# Or use npx without adding to package.json
-npx github:phatnt95/salesforce-apex-agent install
-npx github:phatnt95/salesforce-apex-agent install --workspace
+# Or run once with npx (without modifying package.json)
+npx phatnt95/salesforce-apex-agent install
+npx phatnt95/salesforce-apex-agent install --workspace
+```
+
+### From npm Registry (after publishing)
+
+```bash
+npm install -g salesforce-apex-agent
+# or
+npx salesforce-apex-agent install
 ```
 
 ### Plugin CLI Commands
@@ -135,6 +145,15 @@ npx github:phatnt95/salesforce-apex-agent install --workspace
 salesforce-apex-agent install [--global | --workspace | --dir <path>] [--symlink]
 salesforce-apex-agent status
 salesforce-apex-agent uninstall [--global | --workspace | --dir <path>]
+```
+
+### Publishing to npm
+
+```bash
+npm login
+npm publish
+# If the unscoped name is taken, update "name" in package.json to "@phatnt95/salesforce-apex-agent" and run:
+# npm publish --access public
 ```
 
 ---
