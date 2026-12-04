@@ -41,16 +41,16 @@ You can scaffold components using `sf template generate` or create the files dir
 
 ### Coding Guardrails
 - **Apex**:
-  - Default to `public with sharing class <Name>`.
-  - Enforce user-mode security on SOQL/DML (`WITH USER_MODE` or `Database.insert(..., AccessLevel.USER_MODE)`).
+  - Default to `public with sharing class <Name>` (or `public inherited sharing class <Name>` for framework/selector/service layers).
+  - Enforce user-mode security on all queries and DML via `SObjectSelector.withUserMode()` and `SObjectUnitOfWork.withUserMode()` (or `AccessLevel.USER_MODE`) unless documented system-mode access is required in the blueprint.
   - Never place SOQL or DML statements inside `for`/`while` loops.
   - Annotate LWC-callable methods with `@AuraEnabled(cacheable=true)` for reads and `@AuraEnabled` for mutations, wrapping unexpected exceptions in `AuraHandledException`.
-  - **Mandatory Enterprise Patterns**: Always follow the repository's enterprise framework classes (documented in [resources/enterprise-patterns-reference.md](./resources/enterprise-patterns-reference.md)):
+  - **Mandatory Enterprise Patterns**: Always follow the repository's enterprise framework classes (documented in [enterprise-patterns-reference.md](../../references/enterprise-patterns-reference.md)):
     - **Selectors** → Extend `SObjectSelector` (`getSObjectType()`, `getDefaultFields()`) and build all queries via `newQueryBuilder()` (`SOQLBuilder`).
-    - **DML & Transactions** → Use `SObjectUnitOfWork` (`registerNew`, `registerDirty`, `registerUpsert`, `registerDelete`, `registerRelationship`, `commitWork()`) instead of raw DML (`insert`/`update`/`delete`).
+    - **DML & Transactions** → Use `SObjectUnitOfWork` (`registerNew`, `registerDirty`, `registerUpsert`, `registerDelete`, `registerRelationship`, `commitWork()`) instead of raw DML (`insert`/`update`/`delete`) or direct `Database.*` calls.
     - **Triggers & Handlers** → One logicless trigger per object calling `new <Object>TriggerHandler().run();`; every object's TriggerHandler **MUST** extend `TriggerHandler` (integrated with `BypassManager`).
     - **Unit Test Data** → Use `TestDataFactory` in all `@IsTest` classes (add new reusable `create*` factory methods for new SObjects).
-  - **Mandatory Utility Reuse**: Always use the repository's existing utility classes (documented in [resources/apex-utilities-reference.md](./resources/apex-utilities-reference.md)) instead of writing ad-hoc boilerplate:
+  - **Mandatory Utility Reuse**: Always use the repository's existing utility classes (documented in [apex-utilities-reference.md](../../references/apex-utilities-reference.md)) instead of writing ad-hoc boilerplate:
     - String operations → `StringUtils`
     - SObject/List operations → `CollectionUtils`
     - HTTP callouts → `RestClient` & `RestClientException`

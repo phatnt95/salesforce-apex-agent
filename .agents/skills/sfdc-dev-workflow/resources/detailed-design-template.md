@@ -31,7 +31,7 @@ sequenceDiagram
     LWC->>UIAPI: @wire(getObjectInfo) & @wire(getPicklistValues)
     UIAPI-->>LWC: Returns RecordTypeId & Picklist Options
     LWC->>Apex: @wire(methodName, { filterParams })
-    Apex->>DB: SOQL Query (WITH USER_MODE)
+    Apex->>DB: SObjectSelector.newQueryBuilder().withUserMode().execute()
     DB-->>Apex: Matching SObject Records
     Apex-->>LWC: List<SObject>
     LWC-->>User: Renders Lightning Datatable / UI
@@ -55,24 +55,29 @@ sequenceDiagram
 
 ## 4. Backend Design (Apex & Automation)
 
-### 4.1 Apex Classes & Methods
-| Class Name | Sharing Declaration | Method Signature | Annotations | Description |
+### 4.1 Apex Classes, Enterprise Patterns & Methods
+| Class Name | Layer / Base Class | Sharing Declaration | Method Signature | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `<ControllerName>` | `public with sharing` | `public static List<SObject> <methodName>(...)` | `@AuraEnabled(cacheable=true)` | Queries records enforcing user-mode security. |
+| `<Object>Selector` | Selector (`extends SObjectSelector`) | `public inherited sharing` | `selectBy...(...)` | Builds queries via `newQueryBuilder().withUserMode()`. |
+| `<ControllerName>` | Controller / Service | `public with sharing` | `@AuraEnabled(cacheable=true) public static ...` | Orchestrates Selector & `SObjectUnitOfWork.withUserMode()`. |
 
-### 4.2 SOQL Queries, Selective Filtering & Indexing
-- **Query Structure**: Document the exact SOQL query and bind variables.
+### 4.2 Reused Utilities & Framework Components
+- **Enterprise Framework**: `SObjectSelector`, `SOQLBuilder`, `SObjectUnitOfWork`, `TriggerHandler`, `BypassManager`, `TestDataFactory`
+- **Repository Utilities**: <e.g., `CollectionUtils.pluckIds()`, `StringUtils.defaultIfBlank()`, `SchemaUtils.getRecordTypeId()`>
+
+### 4.3 SOQL Queries, Selective Filtering & Indexing
+- **Query Structure**: Document the `SOQLBuilder` configuration, selected fields, conditions, and bind variables.
 - **Selectivity & Performance**: Explain indexed fields used in `WHERE` / `ORDER BY` clauses and `LIMIT` thresholds.
 
-### 4.3 Governor Limits & Bulkification Analysis
+### 4.4 Governor Limits & Bulkification Analysis
 | Resource / Limit | Governor Limit (Synchronous) | Solution Usage | Mitigation Strategy |
 | :--- | :--- | :--- | :--- |
-| **SOQL Queries** | 100 | 1 per transaction | Single static query outside loops; `@AuraEnabled(cacheable=true)` client caching. |
-| **SOQL Query Rows** | 50,000 | Max 200 | Explicit `LIMIT 200` guard. |
-| **DML Statements** | 150 | 0 (Read-only) / Bulkified | List-based DML only. |
+| **SOQL Queries** | 100 | 1 per transaction | Single `SOQLBuilder` query outside loops; `@AuraEnabled(cacheable=true)` client caching. |
+| **SOQL Query Rows** | 50,000 | Max 200 | Explicit `setLimit(200)` guard. |
+| **DML Statements** | 150 | 0 (Read-only) / Bulkified | Coordinated via `SObjectUnitOfWork.commitWork()`. |
 
-### 4.4 Error & Exception Handling
-- Describe how backend exceptions (e.g., `QueryException`, `SecurityException`, inaccessible fields under `WITH USER_MODE`) are caught and surfaced to the frontend via `AuraHandledException`.
+### 4.5 Error & Exception Handling
+- Describe how backend exceptions (e.g., `SelectorException`, `UnitOfWorkException`, `SecurityException`) are caught and surfaced to the frontend via `AuraHandledException`.
 
 ---
 
