@@ -84,7 +84,7 @@ test('CLI install, status, and uninstall work end-to-end', () => {
   }
 });
 
-test('postinstall installs into INIT_CWD/.agents/plugins when not in CI', () => {
+test('postinstall installs AGENTS.md and .agents/ at INIT_CWD root when not in CI', () => {
   const fakeProject = makeTempDir('sfdc-plugin-initcwd-');
   try {
     const env = {
@@ -96,9 +96,19 @@ test('postinstall installs into INIT_CWD/.agents/plugins when not in CI', () => 
     };
     execFileSync('node', [CLI_PATH, 'postinstall'], { env, encoding: 'utf8' });
 
-    const expectedDir = path.join(fakeProject, '.agents', 'plugins', PLUGIN_NAME);
-    assert.ok(fs.existsSync(path.join(expectedDir, 'plugin.json')));
-    assert.ok(fs.existsSync(path.join(expectedDir, 'rules', 'AGENTS.md')));
+    assert.ok(fs.existsSync(path.join(fakeProject, 'AGENTS.md')));
+    assert.ok(fs.existsSync(path.join(fakeProject, '.agents', 'agents', 'sfdc-architect.md')));
+    assert.ok(fs.existsSync(path.join(fakeProject, '.agents', 'skills', 'apex-core', 'SKILL.md')));
+    assert.ok(fs.existsSync(path.join(fakeProject, '.agents', 'rules', 'apex-architecture.md')));
+    assert.ok(fs.existsSync(path.join(fakeProject, '.agents', 'references', 'enterprise-patterns-reference.md')));
+
+    const uninstallOut = execFileSync('node', [CLI_PATH, 'uninstall', '--workspace'], {
+      cwd: fakeProject,
+      encoding: 'utf8'
+    });
+    assert.match(uninstallOut, /Uninstalled salesforce-apex-agent/);
+    assert.equal(fs.existsSync(path.join(fakeProject, 'AGENTS.md')), false);
+    assert.equal(fs.existsSync(path.join(fakeProject, '.agents')), false);
   } finally {
     fs.rmSync(fakeProject, { recursive: true, force: true });
   }

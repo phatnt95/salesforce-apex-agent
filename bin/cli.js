@@ -28,7 +28,7 @@ function resolveTargetDir(options) {
     return path.resolve(options.dir, PLUGIN_NAME);
   }
   if (options.workspace) {
-    return path.join(getWorkspacePluginsDir(options.cwd), PLUGIN_NAME);
+    return path.resolve(options.cwd || process.cwd());
   }
   return path.join(getGlobalPluginsDir(), PLUGIN_NAME);
 }
@@ -68,20 +68,54 @@ function isSymlink(targetPath) {
   }
 }
 
+const WORKSPACE_SUBDIRS = ['agents', 'skills', 'references', 'rules'];
+
 /**
- * Assemble the Antigravity plugin bundle into `targetDir`.
+ * Install directly into a project workspace root:
+ *   <root>/AGENTS.md
+ *   <root>/.agents/{agents,skills,references,rules}
+ */
+function installWorkspace(rootDir, useSymlink) {
+  const linkOrCopy = useSymlink ? createLink : copyRecursive;
+  fs.mkdirSync(rootDir, { recursive: true });
+
+  const rootAgentsSrc = path.join(PACKAGE_ROOT, 'AGENTS.md');
+  const rootAgentsDest = path.join(rootDir, 'AGENTS.md');
+  if (fs.existsSync(rootAgentsSrc)) {
+    removePath(rootAgentsDest);
+    linkOrCopy(rootAgentsSrc, rootAgentsDest);
+  }
+
+  const agentsDestRoot = path.join(rootDir, '.agents');
+  fs.mkdirSync(agentsDestRoot, { recursive: true });
+
+  for (const dirName of WORKSPACE_SUBDIRS) {
+    const srcDir = path.join(PACKAGE_ROOT, '.agents', dirName);
+    const destDir = path.join(agentsDestRoot, dirName);
+    if (fs.existsSync(srcDir)) {
+      removePath(destDir);
+      linkOrCopy(srcDir, destDir);
+    }
+  }
+
+  return rootDir;
+}
+
+/**
+ * Assemble the Antigravity plugin bundle into `targetDir` (for global or --dir installs).
  * Maps repo layout (.agents/* + AGENTS.md + plugin.json) into standard plugin layout:
  *   plugin.json, README.md, LICENSE,
  *   rules/AGENTS.md, rules/*.md, agents/*.md, skills/*, references/*
  */
 function installPlugin(options = {}) {
-  const targetDir = resolveTargetDir(options);
   const useSymlink = Boolean(options.symlink);
 
-  if (fs.existsSync(targetDir) || isSymlink(targetDir)) {
-    fs.rmSync(targetDir, { recursive: true, force: true });
+  if (options.workspace && !options.dir) {
+    return installWorkspace(resolveTargetDir(options), useSymlink);
   }
 
+  const targetDir = resolveTargetDir(options);
+  removePath(targetDir);
   fs.mkdirSync(targetDir, { recursive: true });
 
   const linkOrCopy = useSymlink ? createLink : copyRecursive;
@@ -123,6 +157,21 @@ function installPlugin(options = {}) {
 
 function uninstallPlugin(options = {}) {
   const targetDir = resolveTargetDir(options);
+
+  if (options.workspace && !options.dir) {
+    let removed = false;
+    removed = removePath(path.join(targetDir, 'AGENTS.md')) || removed;
+
+    const agentsDir = path.join(targetDir, '.agents');
+    for (const dirName of WORKSPACE_SUBDIRS) {
+      removed = removePath(path.join(agentsDir, dirName)) || removed;
+    }
+    if (fs.existsSync(agentsDir) && fs.readdirSync(agentsDir).length === 0) {
+      fs.rmdirSync(agentsDir);
+    }
+    return { targetDir, removed };
+  }
+
   const removed = removePath(targetDir);
   return { targetDir, removed };
 }
@@ -130,6 +179,29 @@ function uninstallPlugin(options = {}) {
 function countEntries(dirPath, predicate) {
   if (!fs.existsSync(dirPath)) return 0;
   return fs.readdirSync(dirPath).filter((name) => predicate(path.join(dirPath, name), name)).length;
+}
+
+function inspectWorkspaceDir(rootDir) {
+  const agentsMdPath = path.join(rootDir, 'AGENTS.md');
+  const agentsDir = path.join(rootDir, '.agents');
+  if (!fs.existsSync(agentsMdPath) && !fs.existsSync(agentsDir)) {
+    return { installed: false, path: rootDir };
+  }
+
+  const pkg = readJson(PACKAGE_JSON_PATH);
+  const isDir = (fullPath) => fs.statSync(fullPath).isDirectory();
+  const isMarkdown = (fullPath, name) => fs.statSync(fullPath).isFile() && name.endsWith('.md');
+
+  return {
+    installed: true,
+    path: rootDir,
+    name: PLUGIN_NAME,
+    version: pkg.version || 'unknown',
+    skills: countEntries(path.join(agentsDir, 'skills'), isDir),
+    agents: countEntries(path.join(agentsDir, 'agents'), isMarkdown),
+    rules: countEntries(path.join(agentsDir, 'rules'), isMarkdown) + (fs.existsSync(agentsMdPath) ? 1 : 0),
+    references: countEntries(path.join(agentsDir, 'references'), isMarkdown)
+  };
 }
 
 function inspectPluginDir(targetDir) {
@@ -246,7 +318,7 @@ Commands:
 
 Options:
   -g, --global      Target ~/.gemini/config/plugins/${PLUGIN_NAME} (default)
-  -w, --workspace   Target <cwd>/.agents/plugins/${PLUGIN_NAME}
+  -w, --workspace   Install AGENTS.md and .agents/ at current workspace root
   --dir <path>      Target custom plugins parent directory (<path>/${PLUGIN_NAME})
   --symlink         Symlink files instead of copying (for local development)
   -h, --help        Show this help message
@@ -282,7 +354,8 @@ function main() {
   switch (options.command) {
     case 'install': {
       const targetDir = installPlugin(options);
-      const info = inspectPluginDir(targetDir);
+      const info =
+        options.workspace && !options.dir ? inspectWorkspaceDir(targetDir) : inspectPluginDir(targetDir);
       console.log(`Installed ${info.name} v${info.version} -> ${targetDir}`);
       console.log(
         `Components: ${info.skills} skills, ${info.agents} agents, ${info.rules} rules, ${info.references} references`
@@ -300,13 +373,13 @@ function main() {
     }
     case 'status': {
       const targets = options.dir
-        ? [['custom', resolveTargetDir(options)]]
+        ? [['custom', resolveTargetDir(options), inspectPluginDir]]
         : [
-            ['global', resolveTargetDir({ global: true })],
-            ['workspace', resolveTargetDir({ workspace: true })]
+            ['global', resolveTargetDir({ global: true }), inspectPluginDir],
+            ['workspace', resolveTargetDir({ workspace: true }), inspectWorkspaceDir]
           ];
-      for (const [scope, dir] of targets) {
-        const info = inspectPluginDir(dir);
+      for (const [scope, dir, inspect] of targets) {
+        const info = inspect(dir);
         if (info.installed) {
           console.log(
             `[${scope}] installed (v${info.version}) at ${info.path} ` +
@@ -339,6 +412,7 @@ module.exports = {
   installPlugin,
   uninstallPlugin,
   inspectPluginDir,
+  inspectWorkspaceDir,
   resolveTargetDir,
   parseArgs
 };
